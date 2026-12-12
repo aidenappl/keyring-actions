@@ -1,4 +1,5 @@
-const core = require("@actions/core");
+// @actions/core v3 is ESM-only; load it with a dynamic import.
+let core;
 const {
   fetchSecrets,
   parseIntInput,
@@ -7,6 +8,7 @@ const {
 } = require("./fetch");
 
 async function run() {
+  core = await import("@actions/core");
   try {
     const url = core.getInput("url", { required: true });
     const accessKeyId = core.getInput("access-key-id", { required: true });

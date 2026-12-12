@@ -75,7 +75,7 @@ GitHub Actions input/output contract.
 | `src/index.js` | The action entrypoint: `run()` — reads inputs, masks, exports, sets outputs. |
 | `src/fetch.js` | The HTTP client: `fetchSecrets()` (with retry/backoff), `fetchOnce()`, input parsing helpers. Kept separate from `run()` so it can be unit-tested without the Actions runtime. |
 | `test/fetch.test.js` | `node:test` suite — retry/no-retry matrix, backoff math, log-leak check, and an end-to-end run of `dist/index.js`. |
-| `dist/index.js` | **Committed build output** produced by `ncc`. ~490 KB (bundles `@actions/core`). **This is what GitHub actually runs.** Never hand-edit; always regenerate via `npm run build`. |
+| `dist/index.js` | **Committed build output** produced by `ncc`. plus a lazily loaded chunk `dist/421.index.js` (`@actions/core` v3 is ESM-only and is loaded via dynamic `import()`; commit both files). **This is what GitHub actually runs.** Never hand-edit; always regenerate via `npm run build`. |
 | `package.json` | `build` and `check` scripts; deps. `main` points at `src/index.js` (informational — the runner ignores it and uses `action.yml`). |
 | `package-lock.json` | Locked dependency tree. |
 | `Devfile.yaml` | The `dev` CLI commands for this repo — `build`, `test`, `release`, `install` (see below). |
