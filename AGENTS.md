@@ -139,8 +139,6 @@ dev install     # npm install
 dev build       # npm run build  → ncc bundles src/index.js into dist/index.js
 dev test        # npm run build && npm test (node:test; the e2e test runs dist/)
 dev release-v1   # build + commit + push main + FORCE-move the v1 tag (see the warning below)
-dev release-patch / release-minor / release-major
-                 # dev release <kind>: asks, then tags + pushes the next immutable vX.Y.Z alone
 ```
 
 Or directly:
@@ -169,11 +167,10 @@ force-moving of the `v1` tag is how consumers on `@v1` receive updates — it is
 is a human-initiated action.
 
 It was called `release` until APL-813: dev ≥ 1.30.2 reserves `release` for its own confirming
-`dev release patch|minor|major` and skips a Devfile command with that name. `dev release-patch`,
-`release-minor` and `release-major` now call it: it shows the next immutable `vX.Y.Z`, the
-commit and the branch, asks, then pushes that tag alone (`--dry-run` shows the plan).
-It does not build, commit or move `v1`, so a release is `dev release-v1` first, then
-`dev release-patch` on the same commit if it gets a version tag. Both push: Aiden's call, ask first.
+`dev release patch|minor|major` and skips a Devfile command with that name. That built-in can't
+version this repo yet: it reads the latest tag, finds the moving `v1` rather than a
+`vMAJOR.MINOR.PATCH`, and tags nothing. So there are no `release-patch|minor|major` commands here;
+the immutable `v1.0.x` tags stay a manual step of Aiden's, as before.
 
 ## How code is written here
 
@@ -347,8 +344,7 @@ action, `keyring-js`, and `go-keyring` all break together and must change togeth
   The runner executes `dist/index.js`; an un-rebuilt `dist/` silently ships stale code.
 - **Never hand-edit `dist/index.js`.** It is generated. Edit `src/`, run `npm run build`.
 - **Never run `dev release-v1`** — it force-pushes `main` and force-moves the `v1` tag, and
-  force-pushing is banned regardless of approval. `dev release-patch|minor|major` push a tag:
-  only after an explicit yes. Commit, plain `git push` and merge are allowed
+  force-pushing is banned regardless of approval. Commit, plain `git push` and merge are allowed
   **only after asking Aiden and getting an explicit yes** for that specific action (see
   `~/CLAUDE.md` *Ask-first actions*). **Never** amend, rebase, or run destructive git ops.
 - **Keep the request path exactly `GET {url}/secrets` with HTTP Basic.** It is a shared contract
