@@ -138,7 +138,7 @@ This repo uses the `dev` CLI via `Devfile.yaml`. The commands are thin wrappers 
 dev install     # npm install
 dev build       # npm run build  → ncc bundles src/index.js into dist/index.js
 dev test        # npm run build && npm test (node:test; the e2e test runs dist/)
-dev release      # build + commit + move v1 tag + push (see the warning below)
+dev release-v1   # build + commit + push main + FORCE-move the v1 tag (see the warning below)
 ```
 
 Or directly:
@@ -157,14 +157,20 @@ node --check dist/index.js  # syntax-check the shipped artifact
   `::add-mask::` commands. **Build before testing** — the e2e test exercises `dist/`, so a stale
   bundle fails it.
 
-### ⚠️ The `dev release` command force-pushes and moves `v1`
+### ⚠️ The `dev release-v1` command force-pushes and moves `v1`
 
-`Devfile.yaml`'s `release` command **runs `git push origin main` and `git push origin v1
+`Devfile.yaml`'s `release-v1` command **runs `git push origin main` and `git push origin v1
 --force`**. Force-pushing is banned for agents regardless of approval, so **do not run `dev
-release`**. A plain `git push` of `main` is allowed **only after asking Aiden and getting an
+release-v1`**. A plain `git push` of `main` is allowed **only after asking Aiden and getting an
 explicit yes** (see `~/CLAUDE.md` *Ask-first actions*); moving the `v1` tag stays with Aiden. The
 force-moving of the `v1` tag is how consumers on `@v1` receive updates — it is deliberate, but it
 is a human-initiated action.
+
+It was called `release` until APL-813: dev ≥ 1.30.2 reserves `release` for its own confirming
+`dev release patch|minor|major` and skips a Devfile command with that name. That built-in can't
+version this repo yet: it reads the latest tag, finds the moving `v1` rather than a
+`vMAJOR.MINOR.PATCH`, and tags nothing. So there are no `release-patch|minor|major` commands here;
+the immutable `v1.0.x` tags stay a manual step of Aiden's, as before.
 
 ## How code is written here
 
@@ -306,7 +312,7 @@ action, `keyring-js`, and `go-keyring` all break together and must change togeth
 
 - **"Deployment" = a Git tag/branch push.** There is no image, no npm publish, no server.
   Consumers pin `@v1` (or a commit SHA / a full version tag). The `v1` tag is a **moving
-  pointer** — `dev release` force-moves it to the latest `main`, so `@v1` consumers get updates
+  pointer** — `dev release-v1` force-moves it to the latest `main`, so `@v1` consumers get updates
   immediately once Aiden runs a release. This makes committing `dist/` critical: the moment the
   tag moves, whatever `dist/index.js` is committed is what runs everywhere.
 - **Versioning:** consumers who want stability pin a full SHA or an immutable tag; most pin `@v1`
@@ -337,7 +343,7 @@ action, `keyring-js`, and `go-keyring` all break together and must change togeth
 - **Always rebuild and commit `dist/` when you touch `src/`** — same change, not a follow-up.
   The runner executes `dist/index.js`; an un-rebuilt `dist/` silently ships stale code.
 - **Never hand-edit `dist/index.js`.** It is generated. Edit `src/`, run `npm run build`.
-- **Never run `dev release`** — it force-pushes `main` and force-moves the `v1` tag, and
+- **Never run `dev release-v1`** — it force-pushes `main` and force-moves the `v1` tag, and
   force-pushing is banned regardless of approval. Commit, plain `git push` and merge are allowed
   **only after asking Aiden and getting an explicit yes** for that specific action (see
   `~/CLAUDE.md` *Ask-first actions*). **Never** amend, rebase, or run destructive git ops.
@@ -395,5 +401,5 @@ Update this AGENTS.md in the same change when you:
 - **Change the build tool or the `dist/` layout** → update the `dist/` warnings and *Verification*.
 - **Change the Node version in `action.yml`** → update *Stack & dependencies*.
 - **Change the release/tagging process in `Devfile.yaml`** → update *Operations* and the
-  `dev release` warning.
+  `dev release-v1` warning.
 - Also fill in `README.md` if you add a usage section — it is currently a stub.
