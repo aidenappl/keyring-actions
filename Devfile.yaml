@@ -7,8 +7,11 @@ commands:
     description: Run the unit + end-to-end tests (against the built dist/)
     run: npm run build && npm test
     syncAfter: false
-  - name: release
-    description: Build, commit, and push with updated v1 tag
+  # Not `release`: dev >= 1.30.2 reserves that name for its own confirming
+  # `dev release patch|minor|major` and skips a Devfile command called
+  # `release` (APL-813). Same behaviour as before: it FORCE-pushes the v1 tag.
+  - name: release-v1
+    description: Build, commit, push main and force-move the v1 tag (Aiden only)
     run: |
       npm run build
       git add -A
@@ -21,6 +24,21 @@ commands:
       git push origin main
       git push origin v1 --force
       echo "✅ Released and v1 tag updated"
+    syncAfter: false
+  # dev release <kind> (dev >= 1.30.2): shows the next immutable vX.Y.Z, the
+  # commit and the branch, asks, then tags and pushes that tag alone (never
+  # v1, never main). --dry-run shows the plan.
+  - name: release-patch
+    description: Tag the next patch version (vX.Y.Z+1), asks first
+    run: dev release patch "$@"
+    syncAfter: false
+  - name: release-minor
+    description: Tag the next minor version (vX.Y+1.0), asks first
+    run: dev release minor "$@"
+    syncAfter: false
+  - name: release-major
+    description: Tag the next major version (vX+1.0.0), asks first
+    run: dev release major "$@"
     syncAfter: false
   - name: install
     description: Install dependencies
